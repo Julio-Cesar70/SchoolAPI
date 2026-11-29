@@ -9,6 +9,7 @@ namespace School.Application.DTOs.Score
         public int Id { get; set; }
         public int RegistrationId { get; set; }
         public int ScoreValue { get; set; }
+        public bool IsAproved { get; set; }
         public DateTime ScoreDate { get; set; }
     }
 }

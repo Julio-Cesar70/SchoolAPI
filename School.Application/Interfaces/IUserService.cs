@@ -10,7 +10,7 @@ namespace School.Application.Interfaces
         Task<UserGetDTO?> GetUserByIdAsync(int id);
         Task<List<UserGetDTO>> GetAllUsersAsync();
         Task<UserGetDTO> AddUserAsync(UserPostDTO userPostDTO);
-        Task<UserGetDTO> UpdateUserAsync(UserPutDTO userPutDTO);
+        Task<UserGetDTO> UpdateUserAsync(int userId, UserPutDTO userPutDTO);
         Task<UserGetDTO> DeleteUserAsync(int id);
     }
 }

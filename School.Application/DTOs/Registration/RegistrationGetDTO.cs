@@ -12,5 +12,6 @@ namespace School.Application.DTOs.Registration
         public int ClassId { get; set; }
         public DateTime RegistrationDate { get; set; }
         public DateTime ExpirationDate { get; set; }
+        public bool IsActive { get; set; }
     }
 }

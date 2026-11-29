@@ -4,6 +4,7 @@ using School.Domain.Entities;
 using School.Domain.Interfaces;
 using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace School.Application.Services
@@ -19,11 +20,17 @@ namespace School.Application.Services
 
         public async Task<UserGetDTO> AddUserAsync(UserPostDTO userPostDTO)
         {
+            using var hmac = new HMACSHA512();
+            byte[] passwordHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(userPostDTO.Password));
+            byte[] passwordSalt = hmac.Key;
             var user = new User
             {
                 Name = userPostDTO.Name,
                 Email = userPostDTO.Email,
-                Profile = userPostDTO.Profile
+                IsExcluded = false,
+                PasswordHash = passwordHash,
+                PasswordSalt = passwordSalt,
+                Profile = "Aluno"
             };
             var createdUser = await _userRepository.AddUserAsync(user);
             return new UserGetDTO
@@ -31,20 +38,18 @@ namespace School.Application.Services
                 Id = createdUser.Id,
                 Name = createdUser.Name,
                 Email = createdUser.Email,
-                Profile = createdUser.Profile
             };
         }
 
         public async Task<UserGetDTO> DeleteUserAsync(int id)
         {
-            var user = await _userRepository.DeleteUserAsync(id);
-            if (user == null) throw new InvalidOperationException("User not found");
+            var deletedUser = await _userRepository.DeleteUserAsync(id);
+            if (deletedUser == null) throw new InvalidOperationException("User not found");
             return new UserGetDTO
             {
-                Id = user.Id,
-                Name = user.Name,
-                Email = user.Email,
-                Profile = user.Profile
+                Id = deletedUser.Id,
+                Name = deletedUser.Name,
+                Email = deletedUser.Email,
             };
         }
 
@@ -57,7 +62,6 @@ namespace School.Application.Services
                 Id = user.Id,
                 Name = user.Name,
                 Email = user.Email,
-                Profile = user.Profile
             }));
             return userGetDTOs;
         }
@@ -72,26 +76,21 @@ namespace School.Application.Services
                 Id = user.Id,
                 Name = user.Name,
                 Email = user.Email,
-                Profile = user.Profile
             };
         }
 
-        public async Task<UserGetDTO> UpdateUserAsync(UserPutDTO userPutDTO)
+        public async Task<UserGetDTO> UpdateUserAsync(int userId, UserPutDTO userPutDTO)
         {
-            var user = new User
-            {
-                Id = userPutDTO.Id,
-                Name = userPutDTO.Name,
-                Email = userPutDTO.Email,
-                Profile = userPutDTO.Profile
-            };
+            var user = await _userRepository.GetUserByIdAsync(userId);
+            if (user == null) throw new InvalidOperationException("User not found");
+            user.Name = userPutDTO.Name;
+            user.Email = userPutDTO.Email;
             var updatedUser = await _userRepository.UpdateUserAsync(user);
             return new UserGetDTO
             {
                 Id = updatedUser.Id,
                 Name = updatedUser.Name,
                 Email = updatedUser.Email,
-                Profile = updatedUser.Profile
             };
         }
     }

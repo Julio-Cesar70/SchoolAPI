@@ -1,4 +1,5 @@
 ﻿using School.Application.DTOs.Class;
+using School.Application.DTOs.Course;
 using School.Application.Interfaces;
 using School.Domain.Entities;
 using School.Domain.Interfaces;
@@ -48,35 +49,42 @@ namespace School.Application.Services
             };
         }
 
-        public async Task<List<ClassGetDTO>> GetAllAsync()
+        public async Task<List<ClassGetDetailDTO>> GetAllAsync()
         {
             var classes = await _classRepository.GetAllClassesAsync();
-            var classGetDTOs = new List<ClassGetDTO>();
-            foreach (var classEntity in classes)
+            var classGetDetailDTOs = new List<ClassGetDetailDTO>();
+            classGetDetailDTOs.AddRange(classes.Select(classEntity => new ClassGetDetailDTO
             {
-                classGetDTOs.Add(new ClassGetDTO
+                Id = classEntity.Id,
+                Name = classEntity.Name,
+                Description = classEntity.Description,
+                Course = new CourseGetDTO
                 {
-                    Id = classEntity.Id,
-                    CourseId = classEntity.CourseId,
-                    Name = classEntity.Name,
-                    Description = classEntity.Description
-                });
-            }
-            return classGetDTOs;
+                    Id = classEntity.Course.Id,
+                    Name = classEntity.Course.Name,
+                    Description = classEntity.Course.Description
+                }
+            }));
+            return classGetDetailDTOs;
         }
 
-        public async Task<ClassGetDTO> GetByIdAsync(int id)
+        public async Task<ClassGetDetailDTO> GetByIdAsync(int id)
         {
             var classEntity = await _classRepository.GetClassByIdAsync(id);
             if (classEntity == null)
                 throw new ArgumentException("Class not found");
 
-            return new ClassGetDTO
+            return new ClassGetDetailDTO
             {
                 Id = classEntity.Id,
-                CourseId = classEntity.CourseId,
                 Name = classEntity.Name,
-                Description = classEntity.Description
+                Description = classEntity.Description,
+                Course = new CourseGetDTO
+                {
+                    Id = classEntity.Course.Id,
+                    Name = classEntity.Course.Name,
+                    Description = classEntity.Course.Description
+                }
             };
         }
 

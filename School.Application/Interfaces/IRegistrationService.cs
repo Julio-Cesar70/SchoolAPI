@@ -7,8 +7,8 @@ namespace School.Application.Interfaces
 {
     public interface IRegistrationService
     {
-        Task<RegistrationGetDTO> GetByIdAsync(int id);
-        Task<List<RegistrationGetDTO>> GetAllAsync();
+        Task<RegistrationGetDetailDTO> GetByIdAsync(int id);
+        Task<List<RegistrationGetDetailDTO>> GetAllAsync();
         Task<RegistrationGetDTO> AddAsync(RegistrationPostDTO registrationPostDTO);
         Task<RegistrationGetDTO> UpdateAsync(RegistrationPutDTO registrationPutDTO);
         Task<RegistrationGetDTO> DeleteAsync(int id);

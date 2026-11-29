@@ -23,7 +23,8 @@ namespace School.Application.Services
             {
                 RegistrationId = scorePostDTO.RegistrationId,
                 ScoreValue = scorePostDTO.ScoreValue,
-                ScoreDate = scorePostDTO.ScoreDate
+                ScoreDate = DateTime.Now,
+                IsAproved = scorePostDTO.ScoreValue >= 60
             };
             var createdScore = await _scoreRepository.AddScoreAsync(score);
             return new ScoreGetDTO
@@ -31,21 +32,23 @@ namespace School.Application.Services
                 Id = createdScore.Id,
                 RegistrationId = createdScore.RegistrationId,
                 ScoreValue = createdScore.ScoreValue,
-                ScoreDate = createdScore.ScoreDate
+                ScoreDate = createdScore.ScoreDate,
+                IsAproved = createdScore.IsAproved
             };
         }
 
         public async Task<ScoreGetDTO> DeleteAsync(int id)
         {
-            var score = await _scoreRepository.DeleteScoreAsync(id);
-            if (score == null)
+            var deletedScore = await _scoreRepository.DeleteScoreAsync(id);
+            if (deletedScore == null)
                 throw new ArgumentException("Score not found");
             return new ScoreGetDTO
             {
-                Id = score.Id,
-                RegistrationId = score.RegistrationId,
-                ScoreValue = score.ScoreValue,
-                ScoreDate = score.ScoreDate
+                Id = deletedScore.Id,
+                RegistrationId = deletedScore.RegistrationId,
+                ScoreValue = deletedScore.ScoreValue,
+                ScoreDate = deletedScore.ScoreDate,
+                IsAproved = deletedScore.IsAproved
             };
         }
 
@@ -58,8 +61,10 @@ namespace School.Application.Services
                 Id = score.Id,
                 RegistrationId = score.RegistrationId,
                 ScoreValue = score.ScoreValue,
-                ScoreDate = score.ScoreDate
+                ScoreDate = score.ScoreDate,
+                IsAproved = score.IsAproved
             }));
+            return scoreGetDTOs;
         }
 
         public async Task<ScoreGetDTO> GetByIdAsync(int id)
@@ -72,26 +77,28 @@ namespace School.Application.Services
                 Id = score.Id,
                 RegistrationId = score.RegistrationId,
                 ScoreValue = score.ScoreValue,
-                ScoreDate = score.ScoreDate
+                ScoreDate = score.ScoreDate,
+                IsAproved = score.IsAproved
             };
         }
 
         public async Task<ScoreGetDTO> UpdateAsync(ScorePutDTO scorePutDTO)
         {
-            var score = new Score
-            {
-                Id = scorePutDTO.Id,
-                RegistrationId = scorePutDTO.RegistrationId,
-                ScoreValue = scorePutDTO.ScoreValue,
-                ScoreDate = scorePutDTO.ScoreDate
-            };
-            var updatedScore = await _scoreRepository.UpdateScoreAsync(score);
+            var existingScore = await _scoreRepository.GetScoreByIdAsync(scorePutDTO.Id);
+            if (existingScore == null)
+                throw new ArgumentException("Score not found");
+
+            existingScore.ScoreValue = scorePutDTO.ScoreValue;
+            existingScore.IsAproved = scorePutDTO.ScoreValue >= 60;
+
+            var updatedScore = await _scoreRepository.UpdateScoreAsync(existingScore);
             return new ScoreGetDTO
             {
                 Id = updatedScore.Id,
                 RegistrationId = updatedScore.RegistrationId,
                 ScoreValue = updatedScore.ScoreValue,
-                ScoreDate = updatedScore.ScoreDate
+                ScoreDate = updatedScore.ScoreDate,
+                IsAproved = updatedScore.IsAproved
             };
         }
     }

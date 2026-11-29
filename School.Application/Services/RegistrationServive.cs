@@ -1,4 +1,6 @@
-﻿using School.Application.DTOs.Registration;
+﻿using School.Application.DTOs.Class;
+using School.Application.DTOs.Registration;
+using School.Application.DTOs.User;
 using School.Application.Interfaces;
 using School.Domain.Entities;
 using School.Domain.Interfaces;
@@ -21,8 +23,9 @@ namespace School.Application.Services
             {
                 UserId = registrationPostDTO.UserId,
                 ClassId = registrationPostDTO.ClassId,
-                RegistrationDate = registrationPostDTO.RegistrationDate,
-                ExpirationDate = registrationPostDTO.ExpirationDate
+                RegistrationDate = DateTime.UtcNow,
+                ExpirationDate = registrationPostDTO.ExpirationDate,
+                IsActive = true
             };
             var createdRegistration = await _registrationRepository.AddRegistrationAsync(registrationEntity);
             return new RegistrationGetDTO
@@ -31,52 +34,74 @@ namespace School.Application.Services
                 UserId = createdRegistration.UserId,
                 ClassId = createdRegistration.ClassId,
                 RegistrationDate = createdRegistration.RegistrationDate,
-                ExpirationDate = createdRegistration.ExpirationDate
+                ExpirationDate = createdRegistration.ExpirationDate,
+                IsActive = createdRegistration.IsActive
             };
         }
 
         public async Task<RegistrationGetDTO> DeleteAsync(int id)
         {
-            var registration = await _registrationRepository.DeleteRegistrationAsync(id);
-            if (registration == null)
+            var deletedRegistration = await _registrationRepository.DeleteRegistrationAsync(id);
+            if (deletedRegistration == null)
                 throw new ArgumentException("Registration not found");
             return new RegistrationGetDTO
             {
-                Id = registration.Id,
-                UserId = registration.UserId,
-                ClassId = registration.ClassId,
-                RegistrationDate = registration.RegistrationDate,
-                ExpirationDate = registration.ExpirationDate
+                Id = deletedRegistration.Id,
+                UserId = deletedRegistration.UserId,
+                ClassId = deletedRegistration.ClassId,
+                RegistrationDate = deletedRegistration.RegistrationDate,
+                ExpirationDate = deletedRegistration.ExpirationDate,
+                IsActive = deletedRegistration.IsActive
             };
         }
 
-        public async Task<List<RegistrationGetDTO>> GetAllAsync()
+        public async Task<List<RegistrationGetDetailDTO>> GetAllAsync()
         {
             var registrations = await _registrationRepository.GetAllRegistrationsAsync();
-            var registrationGetDTOs = new List<RegistrationGetDTO>();
-            registrationGetDTOs.AddRange(registrations.Select(registration => new RegistrationGetDTO
+            var registrationGetDetailDTOs = new List<RegistrationGetDetailDTO>();
+            registrationGetDetailDTOs.AddRange(registrations.Select(registration => new RegistrationGetDetailDTO
             {
                 Id = registration.Id,
-                UserId = registration.UserId,
-                ClassId = registration.ClassId,
                 RegistrationDate = registration.RegistrationDate,
-                ExpirationDate = registration.ExpirationDate
+                ExpirationDate = registration.ExpirationDate,
+                User = new UserGetDTO
+                {
+                    Id = registration.User.Id,
+                    Name = registration.User.Name,
+                    Email = registration.User.Email
+                },
+                Class = new ClassGetDTO
+                {
+                    Id = registration.Class.Id,
+                    Name = registration.Class.Name,
+                    Description = registration.Class.Description
+                },
             }));
-            return registrationGetDTOs;
+            return registrationGetDetailDTOs;
         }
 
-        public async Task<RegistrationGetDTO> GetByIdAsync(int id)
+        public async Task<RegistrationGetDetailDTO> GetByIdAsync(int id)
         {
             var registration = await _registrationRepository.GetRegistrationByIdAsync(id);
             if (registration == null)
                 throw new ArgumentException("Registration not found");
-            return new RegistrationGetDTO
+            return new RegistrationGetDetailDTO
             {
                 Id = registration.Id,
-                UserId = registration.UserId,
-                ClassId = registration.ClassId,
                 RegistrationDate = registration.RegistrationDate,
-                ExpirationDate = registration.ExpirationDate
+                ExpirationDate = registration.ExpirationDate,
+                User = new UserGetDTO
+                {
+                    Id = registration.User.Id,
+                    Name = registration.User.Name,
+                    Email = registration.User.Email
+                },
+                Class = new ClassGetDTO
+                {
+                    Id = registration.Class.Id,
+                    Name = registration.Class.Name,
+                    Description = registration.Class.Description
+                },
             };
         }
 
@@ -85,10 +110,8 @@ namespace School.Application.Services
             var registrationEntity = new Registration
             {
                 Id = registrationPutDTO.Id,
-                UserId = registrationPutDTO.UserId,
                 ClassId = registrationPutDTO.ClassId,
-                RegistrationDate = registrationPutDTO.RegistrationDate,
-                ExpirationDate = registrationPutDTO.ExpirationDate
+                ExpirationDate = registrationPutDTO.ExpirationDate,
             };
             var updatedRegistration = await _registrationRepository.UpdateRegistrationAsync(registrationEntity);
             return new RegistrationGetDTO
@@ -97,7 +120,8 @@ namespace School.Application.Services
                 UserId = updatedRegistration.UserId,
                 ClassId = updatedRegistration.ClassId,
                 RegistrationDate = updatedRegistration.RegistrationDate,
-                ExpirationDate = updatedRegistration.ExpirationDate
+                ExpirationDate = updatedRegistration.ExpirationDate,
+                IsActive = updatedRegistration.IsActive
             };
         }
     }
