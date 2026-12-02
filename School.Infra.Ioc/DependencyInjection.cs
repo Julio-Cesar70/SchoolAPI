@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using School.Application.Interfaces;
+using School.Application.Services;
 using School.Domain.Interfaces;
 using School.Infra.Data.Context;
 using School.Infra.Data.Repositories;
@@ -25,6 +27,12 @@ namespace School.Infra.Ioc
             services.AddScoped<IRegistrationRepository, RegistrationRepository>();
             services.AddScoped<IScoreRepository, ScoreRepository>();
             services.AddScoped<IUserRepository, UserRepository>();
+
+            services.AddScoped<ICourseService, CourseService>();
+            services.AddScoped<IClassService, ClassService>();
+            services.AddScoped<IRegistrationService, RegistrationService>();
+            services.AddScoped<IScoreService, ScoreService>();
+            services.AddScoped<IUserService, UserService>();
 
             return services;
         }
