@@ -34,14 +34,12 @@ namespace School.Infra.Data.Repositories
 
         public async Task<List<Class>> GetAllClassesAsync()
         {
-            return await _context.Class.ToListAsync();
+            return await _context.Class.Include(x => x.Course).Where(x => x.IsExcluded == false).ToListAsync();
         }
 
         public async Task<Class> GetClassByIdAsync(int classId)
         {
-            var classEntity = await _context.Class.FindAsync(classId);
-            if (classEntity == null) throw new ArgumentException("Class not found");
-            return classEntity;
+            return await _context.Class.Include(x => x.Course).Where(x => x.IsExcluded == false && x.Id == classId).FirstOrDefaultAsync();
         }
 
         public async Task<Class> UpdateClassAsync(Class classEntity)

@@ -48,5 +48,12 @@ namespace School.API.Controllers
                 return NotFound("Turma não encontrada.");
             return Ok(classEntity);
         }
+
+        [HttpGet]
+        public async Task<ActionResult> GetAllClasses()
+        {
+            var classes = await _classService.GetAllAsync();
+            return Ok(classes);
+        }
     }
 }
