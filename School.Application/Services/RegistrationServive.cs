@@ -1,6 +1,7 @@
 ﻿using School.Application.DTOs.Class;
 using School.Application.DTOs.Registration;
 using School.Application.DTOs.User;
+using School.Application.Exceptions;
 using School.Application.Interfaces;
 using School.Domain.Entities;
 using School.Domain.Interfaces;
@@ -13,12 +14,24 @@ namespace School.Application.Services
     public class RegistrationService : IRegistrationService
     {
         private readonly IRegistrationRepository _registrationRepository;
-        public RegistrationService(IRegistrationRepository registrationRepository)
+        private readonly IUserRepository _userRepository;
+        private readonly IClassRepository _classRepository;
+        public RegistrationService(IRegistrationRepository registrationRepository, IUserRepository userRepository, IClassRepository classRepository )
         {
             _registrationRepository = registrationRepository;
+            _userRepository = userRepository;
+            _classRepository = classRepository;
         }
         public async Task<RegistrationGetDTO> AddAsync(RegistrationPostDTO registrationPostDTO)
         {
+            var user = await _userRepository.GetUserByIdAsync(registrationPostDTO.UserId);
+            if (user == null)
+                throw new NotFoundException("Usuário não encontrado.");
+
+            var classEntity = await _classRepository.GetClassByIdAsync(registrationPostDTO.ClassId);
+            if (classEntity == null)
+                throw new NotFoundException("Turma não encontrada.");
+
             var registrationEntity = new Registration
             {
                 UserId = registrationPostDTO.UserId,
@@ -43,7 +56,8 @@ namespace School.Application.Services
         {
             var deletedRegistration = await _registrationRepository.DeleteRegistrationAsync(id);
             if (deletedRegistration == null)
-                throw new ArgumentException("Registration not found");
+                throw new NotFoundException("Matrícula não encontrada.");
+
             return new RegistrationGetDTO
             {
                 Id = deletedRegistration.Id,
@@ -84,7 +98,8 @@ namespace School.Application.Services
         {
             var registration = await _registrationRepository.GetRegistrationByIdAsync(id);
             if (registration == null)
-                throw new ArgumentException("Registration not found");
+                throw new NotFoundException("Matrícula não encontrada.");
+
             return new RegistrationGetDetailDTO
             {
                 Id = registration.Id,
@@ -107,13 +122,25 @@ namespace School.Application.Services
 
         public async Task<RegistrationGetDTO> UpdateAsync(RegistrationPutDTO registrationPutDTO)
         {
-            var registrationEntity = new Registration
-            {
-                Id = registrationPutDTO.Id,
-                ClassId = registrationPutDTO.ClassId,
-                ExpirationDate = registrationPutDTO.ExpirationDate,
-            };
-            var updatedRegistration = await _registrationRepository.UpdateRegistrationAsync(registrationEntity);
+            var registration = await _registrationRepository.GetRegistrationByIdAsync(registrationPutDTO.Id);
+            if (registration == null)
+                throw new NotFoundException("Matrícula não encontrada.");
+
+            var user = await _userRepository.GetUserByIdAsync(registrationPutDTO.UserId);
+            if (user == null)
+                throw new NotFoundException("Usuário não encontrado.");
+
+            var classEntity = await _classRepository.GetClassByIdAsync(registrationPutDTO.ClassId);
+            if (classEntity == null)
+                throw new NotFoundException("Turma não encontrada.");
+
+            registration.Id = registrationPutDTO.Id;
+            registration.UserId = registrationPutDTO.UserId;
+            registration.ClassId = registrationPutDTO.ClassId;
+            registration.ExpirationDate = registrationPutDTO.ExpirationDate;
+            
+
+            var updatedRegistration = await _registrationRepository.UpdateRegistrationAsync(registration);
             return new RegistrationGetDTO
             {
                 Id = updatedRegistration.Id,

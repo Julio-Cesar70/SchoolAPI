@@ -1,5 +1,6 @@
 
 using Microsoft.OpenApi;
+using School.API.Middleware;
 using School.Infra.Ioc;
 
 namespace School.API
@@ -40,6 +41,8 @@ namespace School.API
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
+
+            app.UseMiddleware<ExceptionMiddleware>();
 
             app.UseHttpsRedirection();
 

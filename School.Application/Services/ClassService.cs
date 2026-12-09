@@ -1,23 +1,30 @@
 ﻿using School.Application.DTOs.Class;
 using School.Application.DTOs.Course;
+using School.Application.Exceptions;
 using School.Application.Interfaces;
 using School.Domain.Entities;
 using School.Domain.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Xml.Linq;
 
 namespace School.Application.Services
 {
     public class ClassService : IClassService
     {
         private readonly IClassRepository _classRepository;
-        public ClassService(IClassRepository classRepository)
+        private readonly ICourseRepository _courseRepository;
+        public ClassService(IClassRepository classRepository, ICourseRepository courseRepository)
         {
             _classRepository = classRepository;
+            _courseRepository = courseRepository;
         }
         public async Task<ClassGetDTO> AddAsync(ClassPostDTO classPostDTO)
         {
+            var course = await _courseRepository.GetCourseByIdAsync(classPostDTO.CourseId);
+            if (course == null)
+                throw new NotFoundException("Curso não encontrado.");
             var classEntity = new Class
             {
                 CourseId = classPostDTO.CourseId,
@@ -38,7 +45,7 @@ namespace School.Application.Services
         {
             var classEntity = await _classRepository.DeleteClassAsync(id);
             if (classEntity == null)
-                throw new ArgumentException("Class not found");
+                throw new NotFoundException("Turma não encontrada.");
 
             return new ClassGetDTO
             {
@@ -72,7 +79,7 @@ namespace School.Application.Services
         {
             var classEntity = await _classRepository.GetClassByIdAsync(id);
             if (classEntity == null)
-                throw new ArgumentException("Class not found");
+                throw new NotFoundException("Turma não encontrada.");
 
             return new ClassGetDetailDTO
             {
@@ -90,14 +97,20 @@ namespace School.Application.Services
 
         public async Task<ClassGetDTO> UpdateAsync(ClassPutDTO classPutDTO)
         {
-            var classEntity = new Class
-            {
-                Id = classPutDTO.Id,
-                CourseId = classPutDTO.CourseId,
-                Name = classPutDTO.Name,
-                Description = classPutDTO.Description
-            };
-            var updatedClass = await _classRepository.UpdateClassAsync(classEntity);
+            var classEntity = await _classRepository.GetClassByIdAsync(classPutDTO.Id);
+            if (classEntity == null)
+                throw new NotFoundException("Turma não encontrada.");
+
+            var course = await _courseRepository.GetCourseByIdAsync(classPutDTO.CourseId);
+            if (course == null)
+                throw new NotFoundException("Curso não encontrado.");
+
+            classEntity.Id = classPutDTO.Id;
+            classEntity.CourseId = classPutDTO.CourseId;
+            classEntity.Name = classPutDTO.Name;
+            classEntity.Description = classPutDTO.Description;
+
+            var updatedClass = await _classRepository.UpdateClassAsync(classEntity);    
             return new ClassGetDTO
             {
                 Id = updatedClass.Id,

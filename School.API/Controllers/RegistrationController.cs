@@ -36,8 +36,6 @@ namespace School.API.Controllers
         public async Task<ActionResult> DeleteRegistration(int id)
         {
             var deletedRegistration = await _registrationService.DeleteAsync(id);
-            if (deletedRegistration == null)
-                return BadRequest("Ocorreu um erro ao excluir esta matrícula.");
             return Ok(new { message = "Matrícula excluída com sucesso" });
         }
 

@@ -1,4 +1,5 @@
 ﻿using School.Application.DTOs.Score;
+using School.Application.Exceptions;
 using School.Application.Interfaces;
 using School.Domain.Entities;
 using School.Domain.Interfaces;
@@ -11,14 +12,20 @@ namespace School.Application.Services
     public class ScoreService : IScoreService
     {
         private readonly IScoreRepository _scoreRepository;
+        private readonly IRegistrationRepository _registrationRepository;
 
-        public ScoreService(IScoreRepository scoreRepository)
+        public ScoreService(IScoreRepository scoreRepository, IRegistrationRepository registrationRepository)
         {
             _scoreRepository = scoreRepository;
+            _registrationRepository = registrationRepository;
         }
 
         public async Task<ScoreGetDTO> AddAsync(ScorePostDTO scorePostDTO)
         {
+            var registration = await _registrationRepository.GetRegistrationByIdAsync(scorePostDTO.RegistrationId);
+            if (registration == null)
+                throw new ArgumentException("Matrícula não encontrada.");
+
             var score = new Score
             {
                 RegistrationId = scorePostDTO.RegistrationId,
@@ -41,7 +48,8 @@ namespace School.Application.Services
         {
             var deletedScore = await _scoreRepository.DeleteScoreAsync(id);
             if (deletedScore == null)
-                throw new ArgumentException("Score not found");
+                throw new NotFoundException("Nota não encontrada.");
+
             return new ScoreGetDTO
             {
                 Id = deletedScore.Id,
@@ -71,7 +79,7 @@ namespace School.Application.Services
         {
             var score = await _scoreRepository.GetScoreByIdAsync(id);
             if (score == null)
-                throw new ArgumentException("Score not found");
+                throw new NotFoundException("Nota não encontrada.");
             return new ScoreGetDTO
             {
                 Id = score.Id,
@@ -84,14 +92,18 @@ namespace School.Application.Services
 
         public async Task<ScoreGetDTO> UpdateAsync(ScorePutDTO scorePutDTO)
         {
-            var existingScore = await _scoreRepository.GetScoreByIdAsync(scorePutDTO.Id);
-            if (existingScore == null)
-                throw new ArgumentException("Score not found");
+            var registration = await _registrationRepository.GetRegistrationByIdAsync(scorePutDTO.RegistrationId);
+            if (registration == null)
+                throw new ArgumentException("Matrícula não encontrada.");
 
-            existingScore.ScoreValue = scorePutDTO.ScoreValue;
-            existingScore.IsAproved = scorePutDTO.ScoreValue >= 60;
+            var score = await _scoreRepository.GetScoreByIdAsync(scorePutDTO.Id);
+            if (score == null)
+                throw new NotFoundException("Nota não encontrada.");
 
-            var updatedScore = await _scoreRepository.UpdateScoreAsync(existingScore);
+            score.ScoreValue = scorePutDTO.ScoreValue;
+            score.IsAproved = scorePutDTO.ScoreValue >= 60;
+
+            var updatedScore = await _scoreRepository.UpdateScoreAsync(score);
             return new ScoreGetDTO
             {
                 Id = updatedScore.Id,

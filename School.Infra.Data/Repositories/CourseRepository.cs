@@ -42,7 +42,6 @@ namespace School.Infra.Data.Repositories
         public async Task<Course> GetCourseByIdAsync(int courseId)
         {
             var course = await _context.Course.FindAsync(courseId);
-            if (course == null) throw new ArgumentException("Course not found");
             return course;
         }
 

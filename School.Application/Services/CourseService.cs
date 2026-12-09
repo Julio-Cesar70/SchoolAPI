@@ -1,4 +1,5 @@
 ﻿using School.Application.DTOs.Course;
+using School.Application.Exceptions;
 using School.Application.Interfaces;
 using School.Domain.Entities;
 using School.Domain.Interfaces;
@@ -35,7 +36,7 @@ namespace School.Application.Services
         {
             var course = await _courseRepository.DeleteCourseAsync(id);
             if (course == null)
-                throw new ArgumentException("Course not found");
+                throw new NotFoundException("Course not found");
             return new CourseGetDTO
             {
                 Id = course.Id,
@@ -61,7 +62,7 @@ namespace School.Application.Services
         {
             var course = await _courseRepository.GetCourseByIdAsync(id);
             if (course == null)
-                throw new ArgumentException("Course not found");
+                throw new NotFoundException("Curso não encontrado.");
             return new CourseGetDTO
             {
                 Id = course.Id,
@@ -72,12 +73,14 @@ namespace School.Application.Services
 
         public async Task<CourseGetDTO> UpdateAsync(CoursePutDTO coursePutDTO)
         {
-            var course = new Course
-            {
-                Id = coursePutDTO.Id,
-                Name = coursePutDTO.Name,
-                Description = coursePutDTO.Description
-            };
+            var course = await _courseRepository.GetCourseByIdAsync(coursePutDTO.Id);
+            if (course == null)
+                throw new NotFoundException("Curso não encontrado.");
+
+            course.Id = coursePutDTO.Id;
+            course.Name = coursePutDTO.Name;
+            course.Description = coursePutDTO.Description;
+
             var updatedCourse = await _courseRepository.UpdateCourseAsync(course);
             return new CourseGetDTO
             {
