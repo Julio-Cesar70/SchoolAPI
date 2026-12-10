@@ -11,7 +11,7 @@ namespace School.Domain.Entities
         public string ?Email { get; set; } 
         public byte[]? PasswordHash { get; set; }
         public byte[]? PasswordSalt { get; set; }
-        public string ?Profile { get; set; }
+        public string ?Role { get; set; }
         public bool IsExcluded { get; set; }
         public ICollection<Registration>? Registrations { get; set; } // Matricula do Usuario
     }

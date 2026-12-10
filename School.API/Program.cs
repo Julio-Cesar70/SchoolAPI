@@ -33,6 +33,7 @@ namespace School.API
                     [new OpenApiSecuritySchemeReference("bearer", document)] = []
                 });
             });
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -46,6 +47,7 @@ namespace School.API
 
             app.UseHttpsRedirection();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapControllers();

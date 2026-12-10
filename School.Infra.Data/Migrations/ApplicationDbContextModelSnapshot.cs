@@ -173,7 +173,7 @@ namespace School.Infra.Data.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("bytea");
 
-                    b.Property<string>("Profile")
+                    b.Property<string>("Role")
                         .HasColumnType("text");
 
                     b.HasKey("Id");

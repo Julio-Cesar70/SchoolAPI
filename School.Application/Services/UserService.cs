@@ -1,4 +1,5 @@
 ﻿using School.Application.DTOs.User;
+using School.Application.Exceptions;
 using School.Application.Interfaces;
 using School.Domain.Entities;
 using School.Domain.Interfaces;
@@ -23,6 +24,9 @@ namespace School.Application.Services
             using var hmac = new HMACSHA512();
             byte[] passwordHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(userPostDTO.Password));
             byte[] passwordSalt = hmac.Key;
+
+            var existingUser = await _userRepository.ExistUser();
+
             var user = new User
             {
                 Name = userPostDTO.Name,
@@ -30,7 +34,7 @@ namespace School.Application.Services
                 IsExcluded = false,
                 PasswordHash = passwordHash,
                 PasswordSalt = passwordSalt,
-                Profile = "Aluno"
+                Role = existingUser ? "User" : "Admin"
             };
             var createdUser = await _userRepository.AddUserAsync(user);
             return new UserGetDTO
@@ -38,19 +42,26 @@ namespace School.Application.Services
                 Id = createdUser.Id,
                 Name = createdUser.Name,
                 Email = createdUser.Email,
+                Role = createdUser.Role
             };
         }
 
         public async Task<UserGetDTO> DeleteUserAsync(int id)
         {
             var deletedUser = await _userRepository.DeleteUserAsync(id);
-            if (deletedUser == null) throw new InvalidOperationException("User not found");
+            if (deletedUser == null) throw new NotFoundException("Usuário não encontrado");
             return new UserGetDTO
             {
                 Id = deletedUser.Id,
                 Name = deletedUser.Name,
                 Email = deletedUser.Email,
+                Role = deletedUser.Role
             };
+        }
+
+        public async Task<bool> ExistUser()
+        {
+            return await _userRepository.ExistUser();
         }
 
         public async Task<List<UserGetDTO>> GetAllUsersAsync()
@@ -62,6 +73,7 @@ namespace School.Application.Services
                 Id = user.Id,
                 Name = user.Name,
                 Email = user.Email,
+                Role = user.Role
             }));
             return userGetDTOs;
         }
@@ -69,20 +81,21 @@ namespace School.Application.Services
         public async Task<UserGetDTO?> GetUserByIdAsync(int id)
         {
             var user = await _userRepository.GetUserByIdAsync(id);
-            if (user == null) return null;
+            if (user == null) throw new NotFoundException("Usuário não encontrado");
 
             return new UserGetDTO
             {
                 Id = user.Id,
                 Name = user.Name,
                 Email = user.Email,
+                Role = user.Role
             };
         }
 
         public async Task<UserGetDTO> UpdateUserAsync(int userId, UserPutDTO userPutDTO)
         {
             var user = await _userRepository.GetUserByIdAsync(userId);
-            if (user == null) throw new InvalidOperationException("User not found");
+            if (user == null) throw new NotFoundException("Usuário não encontrado");
             user.Name = userPutDTO.Name;
             user.Email = userPutDTO.Email;
             var updatedUser = await _userRepository.UpdateUserAsync(user);
@@ -91,6 +104,7 @@ namespace School.Application.Services
                 Id = updatedUser.Id,
                 Name = updatedUser.Name,
                 Email = updatedUser.Email,
+                Role = updatedUser.Role
             };
         }
     }

@@ -33,16 +33,19 @@ namespace School.Infra.Data.Repositories
             return user;
         }
 
+        public async Task<bool> ExistUser()
+        {
+            return await _context.User.AnyAsync(x => x.IsExcluded == false);
+        }
+
         public async Task<List<User>> GetAllUsersAsync()
         {
-            return await _context.User.ToListAsync();
+            return await _context.User.Where(x => x.IsExcluded == false).ToListAsync();
         }
 
         public async Task<User> GetUserByIdAsync(int userId)
         {
-            var user = await _context.User.FindAsync(userId);
-            if (user == null) throw new ArgumentException("User not found");
-            return user;
+            return  await _context.User.Where(x => x.IsExcluded == false && x.Id == userId).FirstOrDefaultAsync();
         }
 
         public async Task<User> UpdateUserAsync(User user)

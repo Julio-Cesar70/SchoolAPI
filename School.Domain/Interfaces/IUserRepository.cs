@@ -12,5 +12,6 @@ namespace School.Domain.Interfaces
         Task<User> AddUserAsync(User user);
         Task<User> UpdateUserAsync(User user);
         Task<User> DeleteUserAsync(int userId);
+        Task<bool> ExistUser();
     }
 }

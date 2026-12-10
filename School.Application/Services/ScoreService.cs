@@ -92,13 +92,14 @@ namespace School.Application.Services
 
         public async Task<ScoreGetDTO> UpdateAsync(ScorePutDTO scorePutDTO)
         {
+            var score = await _scoreRepository.GetScoreByIdAsync(scorePutDTO.Id);
+            if (score == null)
+                throw new NotFoundException("Nota não encontrada.");
+
             var registration = await _registrationRepository.GetRegistrationByIdAsync(scorePutDTO.RegistrationId);
             if (registration == null)
                 throw new ArgumentException("Matrícula não encontrada.");
 
-            var score = await _scoreRepository.GetScoreByIdAsync(scorePutDTO.Id);
-            if (score == null)
-                throw new NotFoundException("Nota não encontrada.");
 
             score.ScoreValue = scorePutDTO.ScoreValue;
             score.IsAproved = scorePutDTO.ScoreValue >= 60;
